@@ -14,7 +14,7 @@ detections     camera_id         detection_sk    by_zone: zone_id / detection_sk
 node_tokens    token_hash        -               by_node: node_id / token_hash
 
 Table names are "<prefix>-<table>", e.g. "face-detector-cameras".
-detection_sk is "<generated_at UTC ISO>#<detection_id>" (see keys.py), so
+detection_sk is "<detected_at UTC ISO>#<detection_id>" (see keys.py), so
 detections sort by time and can be range-queried with BETWEEN.
 node_tokens stores only the SHA-256 of each token, never the token itself.
 """

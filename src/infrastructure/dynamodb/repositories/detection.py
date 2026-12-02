@@ -18,7 +18,7 @@ class DynamoDBDetectionRepository(BaseRepository[DetectionModel]):
     def save(self, detection: DetectionModel) -> bool:
         """Insert once. S3 can deliver the same event twice, so duplicates are skipped."""
         item = mappers.to_item(
-            detection, detection_sk=keys.detection_sk(detection.generated_at, detection.detection_id)
+            detection, detection_sk=keys.detection_sk(detection.detected_at, detection.detection_id)
         )
         try:
             self.table.put_item(Item=item, ConditionExpression="attribute_not_exists(camera_id)")

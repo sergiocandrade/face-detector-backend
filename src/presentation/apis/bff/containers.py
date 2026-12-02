@@ -7,6 +7,7 @@ from domain.services.detection import DetectionService
 from domain.services.node_authentication import NodeAuthenticationService
 from infrastructure.config.settings import Settings
 from infrastructure.dynamodb import table as tables
+from infrastructure.s3 import S3ImageStorage
 from infrastructure.dynamodb.repositories import (
     DynamoDBCameraRepository,
     DynamoDBDetectionRepository,
@@ -36,6 +37,19 @@ class Container(containers.DeclarativeContainer):
         "dynamodb",
         region_name=settings.provided.AWS_REGION,
         endpoint_url=settings.provided.DYNAMODB_ENDPOINT_URL,
+    )
+
+    s3_client = providers.Singleton(
+        boto3.client,
+        "s3",
+        region_name=settings.provided.AWS_REGION,
+        endpoint_url=settings.provided.S3_ENDPOINT_URL,
+    )
+
+    image_storage = providers.Singleton(
+        S3ImageStorage,
+        s3_client=s3_client,
+        bucket=settings.provided.S3_DETECTION_BUCKET_NAME,
     )
 
     # One table per domain model.
@@ -75,4 +89,5 @@ class Container(containers.DeclarativeContainer):
         ReceiveDetectionUseCase,
         camera_service=camera_service,
         detection_service=detection_service,
+        image_storage=image_storage,
     )

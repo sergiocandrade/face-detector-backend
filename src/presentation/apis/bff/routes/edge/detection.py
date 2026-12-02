@@ -30,6 +30,7 @@ def post_detection(
         node_id=node.node_id,
         camera_id=request.camera_id,
         confidence=request.confidence,
-        generated_at=request.generated_at,
+        detected_at=request.detected_at,
+        image=request.image,
     )
     return DetectionResponse(id=detection.detection_id, created_at=detection.received_at)

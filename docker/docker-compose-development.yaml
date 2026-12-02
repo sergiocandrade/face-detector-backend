@@ -27,6 +27,7 @@ services:
       AWS_ACCESS_KEY_ID: '${AWS_ACCESS_KEY_ID:-}'
       AWS_SECRET_ACCESS_KEY: '${AWS_SECRET_ACCESS_KEY:-}'
       DYNAMODB_TABLE_PREFIX: 'dev'
+      S3_DETECTION_BUCKET_NAME: sergio-detections
     command:
       uvicorn presentation.apis.bff.main:app --host 0.0.0.0 --port 8510 --reload
 

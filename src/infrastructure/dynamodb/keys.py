@@ -10,8 +10,8 @@ def utc_iso(value: datetime) -> str:
     return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def detection_sk(generated_at: datetime, detection_id: str) -> str:
-    return f"{utc_iso(generated_at)}#{detection_id}"
+def detection_sk(detected_at: datetime, detection_id: str) -> str:
+    return f"{utc_iso(detected_at)}#{detection_id}"
 
 
 def detection_range(start: datetime, end: datetime) -> tuple[str, str]:
