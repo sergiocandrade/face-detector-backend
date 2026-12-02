@@ -6,5 +6,5 @@ class CameraNotFoundException(NotFoundException):
         super().__init__("Camera")
 
 class CameraNotAssociatedwithNode(DomainException):
-    def __int__(self):
-         super().__init__("Camera is not associated with the node")
+    def __init__(self) -> None:
+        super().__init__("Camera is not associated with the node")

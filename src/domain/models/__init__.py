@@ -16,6 +16,7 @@ from domain.models.camera import Camera
 from domain.models.common import Model, Status, utc_now
 from domain.models.detection import DetectionModel
 from domain.models.node import Node
+from domain.models.node_token import NodeToken
 from domain.models.organization import Organization
 from domain.models.site import Site
 from domain.models.zone import Zone
@@ -25,6 +26,7 @@ __all__ = [
     "DetectionModel",
     "Model",
     "Node",
+    "NodeToken",
     "Organization",
     "Site",
     "Status",

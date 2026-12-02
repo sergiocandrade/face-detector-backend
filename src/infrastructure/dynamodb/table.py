@@ -11,10 +11,12 @@ cameras        camera_id         -               by_zone: zone_id / camera_id
                                                  by_node: node_id / camera_id (only assigned cameras)
 detections     camera_id         detection_sk    by_zone: zone_id / detection_sk
                                                  by_site: site_id / detection_sk
+node_tokens    token_hash        -               by_node: node_id / token_hash
 
 Table names are "<prefix>-<table>", e.g. "face-detector-cameras".
 detection_sk is "<generated_at UTC ISO>#<detection_id>" (see keys.py), so
 detections sort by time and can be range-queried with BETWEEN.
+node_tokens stores only the SHA-256 of each token, never the token itself.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ ZONES = "zones"
 NODES = "nodes"
 CAMERAS = "cameras"
 DETECTIONS = "detections"
+NODE_TOKENS = "node_tokens"
 
 BY_ORGANIZATION = "by_organization"
 BY_SITE = "by_site"
@@ -60,6 +63,7 @@ TABLES: dict[str, TableSpec] = {
         BY_ZONE: ("zone_id", "detection_sk"),
         BY_SITE: ("site_id", "detection_sk"),
     }),
+    NODE_TOKENS: TableSpec("token_hash", indexes={BY_NODE: ("node_id", "token_hash")}),
 }
 
 

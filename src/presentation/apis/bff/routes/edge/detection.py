@@ -1,9 +1,13 @@
-from application.use_cases.edge.receive_detection import ReceiveDetectionUseCase
-from fastapi import APIRouter, Depends, HTTPException, Response
-from presentation.apis.bff.containers import Container
-from presentation.apis.bff.dtos.edge.detection import DetectionRequest
-from dependency_injector.wiring import Provider, inject
 from collections.abc import Callable
+
+from dependency_injector.wiring import Provider, inject
+from fastapi import APIRouter, Depends
+
+from application.use_cases.edge.receive_detection import ReceiveDetectionUseCase
+from domain.models import Node
+from presentation.apis.bff.containers import Container
+from presentation.apis.bff.dependencies.edge_auth import get_authenticated_node
+from presentation.apis.bff.dtos.edge.detection import DetectionRequest, DetectionResponse
 
 
 router = APIRouter(prefix="/edge/detection", tags=["edge", "detection"])
@@ -16,16 +20,16 @@ def get_receive_detection_use_case(
     return use_case_provider()
 
 
-@router.post("/", response_model=DetectionRequest, status_code=201)
+@router.post("/", response_model=DetectionResponse, status_code=201)
 def post_detection(
     request: DetectionRequest,
+    node: Node = Depends(get_authenticated_node),
     use_case: ReceiveDetectionUseCase = Depends(get_receive_detection_use_case),
-) -> DetectionRequest:
-    entry = use_case.execute(
-        
-        phone=request.phone,
-        region=request.region,
-        insurance_categories=request.insurance_categories,
+) -> DetectionResponse:
+    detection = use_case.execute(
+        node_id=node.node_id,
+        camera_id=request.camera_id,
+        confidence=request.confidence,
+        generated_at=request.generated_at,
     )
-
-    return DetectionRequest(id=entry.id, created_at=entry.created_at)
+    return DetectionResponse(id=detection.detection_id, created_at=detection.received_at)

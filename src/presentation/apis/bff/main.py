@@ -3,11 +3,12 @@ from fastapi import FastAPI
 from presentation.apis.bff.containers import Container
 from presentation.apis.bff.exception_handler import register_exception_handlers
 
+from .dependencies import edge_auth
 from .routes.edge import detection as edge_detection
 
 
 container = Container()
-container.wire(modules=[edge_detection])
+container.wire(modules=[edge_auth, edge_detection])
 
 app = FastAPI(title="Face Detector BFF")
 register_exception_handlers(app)

@@ -10,8 +10,8 @@ from infrastructure.dynamodb.table import BY_NODE, BY_ZONE
 class DynamoDBCameraRepository(BaseRepository[Camera]):
     model = Camera
 
-    def __init__(self, table_name):
-        super().__init__(table_name)
+    def __init__(self, table):
+        super().__init__(table)
 
     def save(self, camera: Camera) -> None:
         # node_id is left out when None, so unassigned cameras stay out of by_node.

@@ -4,12 +4,14 @@ from dependency_injector import containers, providers
 from application.use_cases.edge.receive_detection import ReceiveDetectionUseCase
 from domain.services.camera import CameraService
 from domain.services.detection import DetectionService
+from domain.services.node_authentication import NodeAuthenticationService
 from infrastructure.config.settings import Settings
 from infrastructure.dynamodb import table as tables
 from infrastructure.dynamodb.repositories import (
     DynamoDBCameraRepository,
     DynamoDBDetectionRepository,
     DynamoDBNodeRepository,
+    DynamoDBNodeTokenRepository,
     DynamoDBOrganizationRepository,
     DynamoDBSiteRepository,
     DynamoDBZoneRepository,
@@ -43,6 +45,7 @@ class Container(containers.DeclarativeContainer):
     node_table = _table(tables.NODES, settings, dynamodb_resource)
     camera_table = _table(tables.CAMERAS, settings, dynamodb_resource)
     detection_table = _table(tables.DETECTIONS, settings, dynamodb_resource)
+    node_token_table = _table(tables.NODE_TOKENS, settings, dynamodb_resource)
 
     organization_repository = providers.Factory(DynamoDBOrganizationRepository, table=organization_table)
     site_repository = providers.Factory(DynamoDBSiteRepository, table=site_table)
@@ -50,11 +53,16 @@ class Container(containers.DeclarativeContainer):
     node_repository = providers.Factory(DynamoDBNodeRepository, table=node_table)
     camera_repository = providers.Factory(DynamoDBCameraRepository, table=camera_table)
     detection_repository = providers.Factory(DynamoDBDetectionRepository, table=detection_table)
+    node_token_repository = providers.Factory(DynamoDBNodeTokenRepository, table=node_token_table)
 
     camera_service = providers.Factory(
         CameraService,
         cameras=camera_repository,
-        zones=zone_repository,
+    )
+
+    node_authentication_service = providers.Factory(
+        NodeAuthenticationService,
+        tokens=node_token_repository,
         nodes=node_repository,
     )
 
