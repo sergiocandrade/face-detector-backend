@@ -18,7 +18,6 @@ class DetectionModel(Model):
     organization_id: str
     bucket: str
     object_key: str
-    count: int = Field(ge=0)
     confidence: float
     detected_at: datetime  # from the file name (camera clock)
     received_at: datetime  # when the backend processed it

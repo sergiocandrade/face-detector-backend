@@ -8,7 +8,7 @@ from pydantic import Field
 from domain.models.common import Model, Status, utc_now
 
 
-class Camera(Model):
+class CameraModel(Model):
     """Physical camera / video stream. Its id is the device_id in file names."""
 
     camera_id: str  # e.g. "cam_sp01_ent_01"

@@ -48,8 +48,6 @@ class ReceiveDetectionUseCase:
             bucket=self.image_storage.bucket,
             object_key=object_key,
             size_bytes=len(image),
-            # TODO: face count once the edge sends it.
-            count=0,
             confidence=confidence,
             detected_at=detected_at,
             received_at=utc_now(),

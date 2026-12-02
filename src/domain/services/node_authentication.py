@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Optional
 
 from domain.exceptions.authentication import EdgeAuthenticationError
-from domain.models import Node, NodeToken, Status, utc_now
+from domain.models import Node, NodeTokenModel, Status, utc_now
 from domain.repositories import NodeRepository, NodeTokenRepository
 from domain.services.errors import NotFoundError
 
@@ -29,7 +29,7 @@ class NodeAuthenticationService:
         if self.nodes.get(node_id) is None:
             raise NotFoundError("Node", node_id)
         token = secrets.token_urlsafe(32)
-        self.tokens.save(NodeToken(token_hash=hash_token(token), node_id=node_id,
+        self.tokens.save(NodeTokenModel(token_hash=hash_token(token), node_id=node_id,
                                    expires_at=expires_at))
         return token
 
