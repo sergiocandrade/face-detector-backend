@@ -1,0 +1,35 @@
+# Docker Compose for DEVELOPMENT environment
+#
+# The Google Maps API key is a real secret and is NOT hardcoded here — it is
+# read from docker/.env (gitignored via `.env*`; see docker/.env.example).
+# Everything else below is a throwaway local-dev default, not a secret.
+#
+# Usage:
+#   cp .env.example .env   # once, then fill in GOOGLE_MAPS_API_KEY
+#   cd docker
+#   export ARIVI_ENVIRONMENT=development
+#   docker compose -f docker-compose-development.yaml up -d
+
+version: '3.8'
+services:
+  face-detector-bff:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    image: face-detector-bff
+    ports:
+      - "5012:8510"
+    container_name: face-detector-bff
+    volumes:
+      - ../src:/app
+      - ~/.aws:/root/.aws
+    environment:
+      AWS_REGION: 'us-east-2'
+      AWS_ACCESS_KEY_ID: '${AWS_ACCESS_KEY_ID:-}'
+      AWS_SECRET_ACCESS_KEY: '${AWS_SECRET_ACCESS_KEY:-}'
+      DATABASE_URL: '${DATABASE_URL:-mysql+pymysql://app_user:app_password@host.docker.internal:3310/insurance-broker?charset=utf8mb4}'
+      COGNITO_CLIENT_ID: '2ct50nstimnvkl76aovvmqa32t'
+      COGNITO_CLIENT_SECRET: '1vds79abfn0ehekc2irq7q0dm0qt83hj4cl6g62vu95k523jh6o7'
+      
+    command:
+      uvicorn presentation.apis.bff.main:app --host 0.0.0.0 --port 8510 --reload
+
