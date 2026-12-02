@@ -61,6 +61,9 @@ downgrade-migration:
 build-post-detection-lambda:
 	docker build -t face-detector-post-detection-lambda -f docker/Dockerfile_Lambda_Post_Detection .
 
+publish-post-detection-lambda:
+	scripts/publish_post_detection_lambda.sh
+
 build-bff:
 	docker build -t face-detector-bff -f docker/Dockerfile_BFF .
 

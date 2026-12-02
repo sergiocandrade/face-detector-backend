@@ -58,7 +58,7 @@ def handler(event: dict[str, Any], context: Any) -> dict[str, Any]:
     except Exception as error:
         known = to_http_error(error)
         if known is None:
-            logger.exception("Unhandled error in post_detection")
+            logger.exception(f"Unhandled error in post_detection {str(error)}")
             return _response(500, {"detail": "Internal Server Error"})
         status_code, detail = known
         return _response(status_code, {"detail": detail})

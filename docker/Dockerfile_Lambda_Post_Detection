@@ -7,4 +7,6 @@ RUN pip install --upgrade pip && \
 
 COPY src ${LAMBDA_TASK_ROOT}/
 
+RUN chmod -R 755 ${LAMBDA_TASK_ROOT}
+
 CMD ["presentation.lambdas.edge.post_detection.handler"]
