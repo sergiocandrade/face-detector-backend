@@ -1,42 +1,49 @@
 from __future__ import annotations
 
-from typing import Callable, Optional, TypeVar
+from typing import Any, Generic, Optional, TypeVar
 
 from boto3.dynamodb.conditions import Key
+from pydantic import BaseModel
 
-from infrastructure.dynamodb import keys
-from infrastructure.dynamodb.table import get_table
+from infrastructure.dynamodb import mappers
 
-T = TypeVar("T")
+M = TypeVar("M", bound=BaseModel)
 
 
-class BaseRepository:
-    def __init__(self, table=None):
-        self.table = table if table is not None else get_table()
+class BaseRepository(Generic[M]):
+    """Shared access for a table holding one model. Subclasses set `model`."""
 
-    def _get_meta(self, pk: str, to_model: Callable[[dict], T]) -> Optional[T]:
-        item = self.table.get_item(Key={"PK": pk, "SK": keys.META}).get("Item")
-        return to_model(item) if item else None
+    model: type[M]
 
-    def _delete_meta(self, pk: str) -> None:
-        self.table.delete_item(Key={"PK": pk, "SK": keys.META})
+    def __init__(self, table):
+        self.table = table
 
-    def _query(self, to_model: Callable[[dict], T], **kwargs) -> list[T]:
+    def _put(self, model: M, **kwargs: Any) -> None:
+        self.table.put_item(Item=mappers.to_item(model), **kwargs)
+
+    def _get(self, **key: str) -> Optional[M]:
+        item = self.table.get_item(Key=key).get("Item")
+        return mappers.from_item(self.model, item) if item else None
+
+    def _delete(self, **key: str) -> None:
+        self.table.delete_item(Key=key)
+
+    def _query(self, **kwargs: Any) -> list[M]:
         """Run a query and follow pagination until all pages are read."""
-        results: list[T] = []
+        return self._paginate(self.table.query, **kwargs)
+
+    def _scan(self) -> list[M]:
+        return self._paginate(self.table.scan)
+
+    def _by_index(self, index: str, attribute: str, value: str) -> list[M]:
+        return self._query(IndexName=index, KeyConditionExpression=Key(attribute).eq(value))
+
+    def _paginate(self, operation, **kwargs: Any) -> list[M]:
+        results: list[M] = []
         while True:
-            page = self.table.query(**kwargs)
-            results.extend(to_model(i) for i in page.get("Items", []))
+            page = operation(**kwargs)
+            results.extend(mappers.from_item(self.model, i) for i in page.get("Items", []))
             last = page.get("LastEvaluatedKey")
             if not last:
                 return results
             kwargs["ExclusiveStartKey"] = last
-
-    def _children(self, index: str, parent_pk: str, prefix: str,
-                  to_model: Callable[[dict], T]) -> list[T]:
-        return self._query(
-            to_model,
-            IndexName=index,
-            KeyConditionExpression=Key(f"{index}PK").eq(parent_pk)
-            & Key(f"{index}SK").begins_with(prefix),
-        )

@@ -4,29 +4,31 @@ from datetime import datetime
 from typing import Optional
 
 from domain.models import Node
-from infrastructure.dynamodb import keys, mappers
+from infrastructure.dynamodb import keys
 from infrastructure.dynamodb.repositories.base import BaseRepository
-from infrastructure.dynamodb.table import GSI1
+from infrastructure.dynamodb.table import BY_SITE
 
 
-class DynamoDBNodeRepository(BaseRepository):
+class DynamoDBNodeRepository(BaseRepository[Node]):
+    model = Node
+
     def save(self, node: Node) -> None:
-        self.table.put_item(Item=mappers.node_to_item(node))
+        self._put(node)
 
     def get(self, node_id: str) -> Optional[Node]:
-        return self._get_meta(keys.node(node_id), mappers.item_to_node)
+        return self._get(node_id=node_id)
 
     def list_by_site(self, site_id: str) -> list[Node]:
-        return self._children(GSI1, keys.site(site_id), "NODE#", mappers.item_to_node)
+        return self._by_index(BY_SITE, "site_id", site_id)
 
     def update_last_seen(self, node_id: str, seen_at: datetime) -> None:
         """Heartbeat: only touches last_seen_at, and only if the node exists."""
         self.table.update_item(
-            Key={"PK": keys.node(node_id), "SK": keys.META},
+            Key={"node_id": node_id},
             UpdateExpression="SET last_seen_at = :t",
-            ConditionExpression="attribute_exists(PK)",
+            ConditionExpression="attribute_exists(node_id)",
             ExpressionAttributeValues={":t": keys.utc_iso(seen_at)},
         )
 
     def delete(self, node_id: str) -> None:
-        self._delete_meta(keys.node(node_id))
+        self._delete(node_id=node_id)

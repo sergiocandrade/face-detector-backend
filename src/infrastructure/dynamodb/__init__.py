@@ -6,7 +6,7 @@ from infrastructure.dynamodb.repositories import (
     DynamoDBSiteRepository,
     DynamoDBZoneRepository,
 )
-from infrastructure.dynamodb.table import create_table, get_table, table_definition
+from infrastructure.dynamodb.table import TABLES, create_tables, get_table, table_definition, table_name
 
 __all__ = [
     "DynamoDBCameraRepository",
@@ -15,7 +15,9 @@ __all__ = [
     "DynamoDBOrganizationRepository",
     "DynamoDBSiteRepository",
     "DynamoDBZoneRepository",
-    "create_table",
+    "TABLES",
+    "create_tables",
     "get_table",
     "table_definition",
+    "table_name",
 ]

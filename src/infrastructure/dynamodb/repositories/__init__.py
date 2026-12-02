@@ -1,4 +1,4 @@
-"""DynamoDB implementations of the repository interfaces (single-table design)."""
+"""DynamoDB implementations of the repository interfaces (one table per model)."""
 
 from infrastructure.dynamodb.repositories.camera import DynamoDBCameraRepository
 from infrastructure.dynamodb.repositories.detection import DynamoDBDetectionRepository
