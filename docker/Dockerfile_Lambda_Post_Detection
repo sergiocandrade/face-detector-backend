@@ -1,7 +1,5 @@
 FROM public.ecr.aws/lambda/python:3.12
 
-RUN dnf install -y gcc gcc-c++ python3-devel
-
 COPY requirements.txt requirements.txt
 
 RUN pip install --upgrade pip && \
@@ -9,4 +7,4 @@ RUN pip install --upgrade pip && \
 
 COPY src ${LAMBDA_TASK_ROOT}/
 
-CMD ["presentation.lambdas.create_policy_renewals.handler"]
+CMD ["presentation.lambdas.edge.post_detection.handler"]

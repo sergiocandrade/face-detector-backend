@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  Architecture:
+    Type: String
+    Default: arm64
+    AllowedValues: [arm64, x86_64]
+
+Resources:
+  LambdaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Architectures: [!Ref Architecture]
+      PackageType: Image
+      Timeout: 60
+      MemorySize: 512
+      Environment:
+        Variables:
+          # AWS_REGION and credentials are provided by Lambda (or by `sam local`
+          # from your local profile); they are reserved and must not be set here.
+          DYNAMODB_TABLE_PREFIX: 'dev'
+          S3_DETECTION_BUCKET_NAME: sergio-detections
+      LoggingConfig:
+        ApplicationLogLevel: INFO
+    Metadata:
+      Dockerfile: docker/Dockerfile_Lambda_Post_Detection
+      DockerContext: ..
+      DockerTag: POST-DETECTION-local

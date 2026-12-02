@@ -4,6 +4,11 @@
 -include docker/.env
 export
 
+# Local AWS profile/region whose credentials `sam local` passes to the Lambda.
+# Override with e.g. `make run-post_detection AWS_PROFILE=dev`.
+AWS_PROFILE ?= default
+AWS_REGION ?= us-east-2
+
 SAM_ARCH := $(shell uname -m | sed 's/x86_64/x86_64/;s/aarch64/arm64/;s/arm64/arm64/')
 
 run:
@@ -53,17 +58,23 @@ downgrade-migration:
 	-e DB_PASSWORD=app_password \
 	--rm insurance-broker-dev
 
+build-post-detection-lambda:
+	docker build -t face-detector-post-detection-lambda -f docker/Dockerfile_Lambda_Post_Detection .
+
 build-bff:
 	docker build -t face-detector-bff -f docker/Dockerfile_BFF .
 
 run-bff:
 	docker compose -f docker/docker-compose-development.yaml up face-detector-bff
 
-run-create-policy-renewals:
+run-post_detection:
 	sam build -t sam/template.yaml --no-cached \
 	  --parameter-overrides  Architecture=$(SAM_ARCH) && \
 	sam local invoke LambdaFunction \
 	  --template .aws-sam/build/template.yaml \
+	  --event sam/events/post_detection.json \
+	  --profile $(AWS_PROFILE) \
+	  --region $(AWS_REGION) \
 	  --add-host=host.docker.internal:host-gateway \
 	  --force-image-build \
 	  --parameter-overrides "Architecture=$(SAM_ARCH)" \

@@ -26,7 +26,7 @@ __all__ = [
     "DetectionModel",
     "Model",
     "Node",
-    "NodeToken",
+    "NodeTokenModel",
     "Organization",
     "Site",
     "Status",
